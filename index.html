@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUDDY-99 // CORE_SHELL</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #008080;
+      background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 0);
+      background-size: 16px 16px;
+      font-family: "MS Sans Serif", "Tahoma", "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #000;
+    }
+    .desktop-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .win98-window {
+      width: 100%;
+      max-width: 560px;
+      background: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 2px 2px 0 #000000;
+    }
+    .title-bar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 4px 6px;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title-buttons { display: flex; gap: 2px; }
+    .win-btn {
+      width: 18px;
+      height: 18px;
+      background: #c0c0c0;
+      color: #000;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .win-btn:active {
+      border-top: 1px solid #404040;
+      border-left: 1px solid #404040;
+      border-right: 1px solid #fff;
+      border-bottom: 1px solid #fff;
+    }
+    .content { padding: 14px; }
+    .buddy-box {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: #dfdfdf;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    canvas#buddyCanvas {
+      background: #000022;
+      border: 2px inset #808080;
+      flex-shrink: 0;
+    }
+    .speech-bubble { font-size: 13px; line-height: 1.45; }
+    .speech-bubble strong { display: block; margin-bottom: 4px; color: #000080; }
+    .code-panel {
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #808080;
+      border-bottom: 2px solid #808080;
+      padding: 12px;
+    }
+    .code-label { font-size: 12px; font-weight: bold; margin-bottom: 8px; display: block; }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 170px;
+      padding: 6px 8px;
+      font-size: 15px;
+      font-family: "Courier New", monospace;
+      letter-spacing: 3px;
+      background: #fff;
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      outline: none;
+    }
+    button.action-btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      cursor: pointer;
+    }
+    button.action-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: translateY(1px);
+    }
+    .status-log {
+      margin-top: 10px;
+      padding: 8px;
+      min-height: 54px;
+      background: #000;
+      color: #33ff66;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      border: 2px inset #808080;
+    }
+    .unlocked-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      background: #ffffcc;
+      border: 2px solid #000;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .glitch-mode {
+      animation: jitter 0.14s infinite;
+      filter: contrast(1.25);
+    }
+    @keyframes jitter {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, -2px); }
+      100% { transform: translate(1px, 2px); }
+    }
+    .taskbar {
+      height: 30px;
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      font-size: 12px;
+    }
+    .start-btn {
+      font-weight: bold;
+      padding: 2px 8px;
+      background: #c0c0c0;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      cursor: pointer;
+    }
+    .clock-box {
+      padding: 2px 8px;
+      border: 1px inset #808080;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-area">
+    <div class="win98-window" id="mainWin">
+      <div class="title-bar">
+        <span>BUDDY-99.EXE — Виртуальный помощник [v1.99b]</span>
+        <div class="title-buttons">
+          <div class="win-btn" id="minBtn" title="Свернуть">_</div>
+          <div class="win-btn" id="glitchBtn" title="Диагностика">?</div>
+          <div class="win-btn" id="closeBtn" title="Закрыть">X</div>
+        </div>
+      </div>
+
+      <div class="content" id="winContent">
+        <div class="buddy-box">
+          <canvas id="buddyCanvas" width="96" height="96"></canvas>
+          <div class="speech-bubble">
+            <strong>ДРУЖОК-99 говорит:</strong>
+            <span id="buddyText">
+              Привет! Ты открыл оболочку. Чтобы разблокировать узел синхронизации с миром, собери 6-значный код из архивных файлов, видеозаписи и скрытых секторов.
+            </span>
+          </div>
+        </div>
+
+        <div class="code-panel">
+          <label for="codeInput" class="code-label">ВВЕДИТЕ 6-ЗНАЧНЫЙ КОД СИНХРОНИЗАЦИИ:</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="codeInput"
+              maxlength="6"
+              placeholder="******"
+              autocomplete="off"
+            />
+            <button class="action-btn" id="submitCodeBtn">ПРОВЕРИТЬ</button>
+          </div>
+
+          <div class="status-log" id="statusLog">
+            &gt; Оболочка активна. Части кода распределены по внешним узлам.
+          </div>
+
+          <div class="unlocked-box" id="unlockedBox">
+            <strong>[СИНХРОНИЗАЦИЯ ПОДТВЕРЖДЕНА]</strong><br />
+            Ключ к архиву повреждённых данных: <b>ARCHIVE-1999</b><br />
+            Адрес сервера Minecraft Java и пароль входа выдаёт ведущий после проверки этого экрана.<br />
+            После прохождения мира и сверки деталей на карте переходите в финальный узел.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <button class="start-btn" id="startBtn">Пуск</button>
+    <div class="clock-box" id="clockBox">1999-08-14 03:14</div>
+  </div>
+
+  <script>
+    // Замени на свой реальный 6-значный код, собранный из архива, YouTube и скрытых страниц
+    const CODE_6 = "831946";
+
+    const canvas = document.getElementById("buddyCanvas");
+    const ctx = canvas.getContext("2d");
+    const codeInput = document.getElementById("codeInput");
+    const submitBtn = document.getElementById("submitCodeBtn");
+    const statusLog = document.getElementById("statusLog");
+    const buddyText = document.getElementById("buddyText");
+    const unlockedBox = document.getElementById("unlockedBox");
+    const mainWin = document.getElementById("mainWin");
+    const winContent = document.getElementById("winContent");
+
+    let mood = "happy";
+    let blinkTimer = 0;
+    let attempts = 0;
+
+    function drawBuddy() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = mood === "glitch" ? "#220008" : "#001133";
+      ctx.fillRect(0, 0, 96, 96);
+
+      ctx.fillStyle = mood === "glitch" ? "#ff6688" : "#ffcc33";
+      ctx.beginPath();
+      ctx.arc(48, 50, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#000";
+      ctx.stroke();
+
+      ctx.fillStyle = "#ff5555";
+      ctx.fillRect(22, 14, 8, 14);
+      ctx.fillRect(66, 14, 8, 14);
+      ctx.strokeRect(22, 14, 8, 14);
+      ctx.strokeRect(66, 14, 8, 14);
+
+      blinkTimer++;
+      const isBlinking = blinkTimer % 110 > 103;
+
+      ctx.fillStyle = "#000";
+      if (isBlinking && mood !== "glitch") {
+        ctx.fillRect(33, 44, 10, 2);
+        ctx.fillRect(53, 44, 10, 2);
+      } else if (mood === "glitch") {
+        ctx.fillStyle = "#ff0033";
+        ctx.fillRect(30, 40, 14, 10);
+        ctx.fillRect(52, 42, 14, 8);
+      } else {
+        ctx.fillRect(35, 40, 7, 10);
+        ctx.fillRect(54, 40, 7, 10);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(37, 42, 2, 2);
+        ctx.fillRect(56, 42, 2, 2);
+      }
+
+      ctx.strokeStyle = mood === "glitch" ? "#ff0033" : "#000";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      if (mood === "happy") {
+        ctx.arc(48, 55, 11, 0.15 * Math.PI, 0.85 * Math.PI);
+      } else if (mood === "suspicious") {
+        ctx.moveTo(38, 63);
+        ctx.lineTo(58, 60);
+      } else {
+        ctx.moveTo(34, 64);
+        ctx.lineTo(42, 58);
+        ctx.lineTo(50, 66);
+        ctx.lineTo(58, 57);
+        ctx.lineTo(64, 63);
+      }
+      ctx.stroke();
+
+      if (mood === "glitch") {
+        ctx.fillStyle = "rgba(0, 255, 128, 0.35)";
+        ctx.fillRect(0, (blinkTimer * 7) % 90, 96, 4);
+      }
+    }
+
+    function logLine(msg) {
+      statusLog.innerHTML = `&gt; ${msg}`;
+    }
+
+    function checkCode() {
+      const val = codeInput.value.trim();
+      attempts++;
+
+      if (val === CODE_6) {
+        mood = "happy";
+        mainWin.classList.remove("glitch-mode");
+        buddyText.textContent = "Верно. Похоже, вы сумели сложить разрозненные фрагменты воедино.";
+        logLine(`КОД [${val}] ПРИНЯТ. Доступ к следующему этапу открыт.`);
+        unlockedBox.style.display = "block";
+      } else {
+        mood = attempts >= 3 ? "glitch" : "suspicious";
+        if (attempts >= 3) mainWin.classList.add("glitch-mode");
+        const phrases = [
+          "Не сходится. Сверьте цифры с тем, что видели в видео и файлах.",
+          "Снова мимо. Возможно, вы взяли не ту строку или перепутали порядок.",
+          "СБОЙ: Код не принят. Проверьте скрытые записи и то, что оставлено за кадром."
+        ];
+        buddyText.textContent = phrases[Math.min(attempts - 1, phrases.length - 1)];
+        logLine(`ОТКАЗ: [${val || "ПУСТО"}] не прошёл проверку (попытка #${attempts}).`);
+      }
+    }
+
+    submitBtn.addEventListener("click", checkCode);
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkCode();
+    });
+
+    document.getElementById("glitchBtn").addEventListener("click", () => {
+      mood = mood === "glitch" ? "happy" : "glitch";
+      mainWin.classList.toggle("glitch-mode");
+      buddyText.textContent = mood === "glitch"
+        ? "Сигнал нестабилен. Иногда нужные узлы находятся только при прямом обращении к пути."
+        : "Диагностика завершена.";
+      logLine(`Диагностика: ${mood.toUpperCase()}.`);
+    });
+
+    document.getElementById("minBtn").addEventListener("click", () => {
+      const hidden = winContent.style.display === "none";
+      winContent.style.display = hidden ? "block" : "none";
+      logLine(hidden ? "Окно восстановлено." : "Окно свёрнуто.");
+    });
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      buddyText.textContent = "Закрыть окно нельзя, пока сеанс не завершён.";
+      logLine("Завершение процесса отклонено.");
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      logLine("Подсказка: часть узлов не имеет кнопок перехода на главной странице.");
+    });
+
+    setInterval(drawBuddy, 60);
+  </script>
+</body>
+</html>
